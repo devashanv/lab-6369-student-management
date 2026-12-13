@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+.mvn
+target
+AGENTS.md
+INSPECTION-REPORT.md
+Microsoft
+*.log
