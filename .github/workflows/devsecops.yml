@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   AWS_REGION: ap-southeast-2
@@ -69,11 +68,13 @@ jobs:
       - name: Check AWS and ECR configuration
         shell: bash
         env:
-          AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
           missing=()
-          [[ -n "$AWS_ROLE_ARN" ]] || missing+=("AWS_ROLE_ARN secret")
+          [[ -n "$AWS_ACCESS_KEY_ID" ]] || missing+=("AWS_ACCESS_KEY_ID secret")
+          [[ -n "$AWS_SECRET_ACCESS_KEY" ]] || missing+=("AWS_SECRET_ACCESS_KEY secret")
           [[ -n "$ECR_REPOSITORY" ]] || missing+=("ECR_REPOSITORY variable")
 
           if (( ${#missing[@]} > 0 )); then
@@ -85,7 +86,8 @@ jobs:
         # aws-actions/configure-aws-credentials v4.2.0
         uses: aws-actions/configure-aws-credentials@f24d7193d98baebaeacc7e2227925dd47cc267f5
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Log in to Amazon ECR
